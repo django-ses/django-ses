@@ -442,6 +442,7 @@ class SESV2BackendTest(TestCase):
         send_mail("subject", "body", "from@example.com", ["to@example.com"])
         mail = self.outbox.pop()
         self.assertNotIn("FromEmailAddressIdentityArn", mail)
+        self.assertNotIn("FeedbackForwardingEmailAddressIdentityArn", mail)
 
     @override_settings(AWS_SES_SOURCE_ARN="arn:aws:ses:eu-central-1:111111111111:identity/example.com")
     def test_source_arn_is_set(self):
@@ -452,6 +453,19 @@ class SESV2BackendTest(TestCase):
         mail = self.outbox.pop()
         self.assertEqual(
             mail["FromEmailAddressIdentityArn"], "arn:aws:ses:eu-central-1:111111111111:identity/example.com"
+        )
+
+    @override_settings(AWS_SES_RETURN_PATH_ARN="arn:aws:ses:eu-central-1:333333333333:identity/example.com")
+    def test_return_path_arn_is_set(self):
+        """
+        Ensure that the return path helper for SES Sending Authorization is sent as
+        FeedbackForwardingEmailAddressIdentityArn.
+        """
+        send_mail("subject", "body", "from@example.com", ["to@example.com"])
+        mail = self.outbox.pop()
+        self.assertEqual(
+            mail["FeedbackForwardingEmailAddressIdentityArn"],
+            "arn:aws:ses:eu-central-1:333333333333:identity/example.com",
         )
 
     @override_settings(

@@ -13,13 +13,14 @@ Features:
 - None
 
 Changes:
-- None
+- Drop support for Python 3.10; require Python 3.11 or newer.
 
 Deprecations:
 - None
 
 Fixes:
-- None
+- Refresh ``poetry.lock`` and pin ``filelock`` in the dev group so the remaining
+  Dependabot alerts on the locked ``filelock`` row can clear.
 
 ## Current
 

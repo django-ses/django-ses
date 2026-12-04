@@ -1,10 +1,6 @@
 import json
 import weakref
-
-try:
-    from unittest import mock
-except ImportError:
-    import mock
+from unittest import mock
 
 import django
 from django.test import TestCase, TransactionTestCase, override_settings

@@ -32,7 +32,7 @@ Changes:
   - SNS messages are logged by the `django_ses.utils.sns` logger instead of
     `django_ses.utils`. A logging config for `django_ses.utils` or `django_ses`
     still receives them.
-- Drop support for Python 3.8 and 3.9; require Python 3.10 or newer.
+- Drop support for Python 3.8, 3.9, and 3.10; require Python 3.11 or newer.
 - Remove the ``backports.zoneinfo`` dependency (stdlib ``zoneinfo`` only).
 
 Deprecations:

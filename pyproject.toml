@@ -21,7 +21,6 @@ classifiers = [
     'Framework :: Django :: 5.2',
     'Framework :: Django :: 6.0',
     'Framework :: Django :: 6.1',
-    'Programming Language :: Python :: 3.10',
     'Programming Language :: Python :: 3.11',
     'Programming Language :: Python :: 3.12',
     'Programming Language :: Python :: 3.13',
@@ -39,13 +38,13 @@ include = ["example", "tests"]
 "Changelog" = "https://github.com/django-ses/django-ses/blob/main/CHANGES.md"
 
 [tool.poetry.dependencies]
-python = ">=3.10"
+python = ">=3.11"
 boto3 = ">=1.0.0"
 # Intended majors: >=3.2,<4 | >=4,<5 | >=5,<6 | >=6,<7
 # Poetry needs disjoint python markers; each row is one Python band and a union of
 # those major ranges where CI runs that combo.
 django = [
-    {version = ">=3.2,<6", python = ">=3.10,<3.12"},
+    {version = ">=3.2,<6", python = ">=3.11,<3.12"},
     {version = ">=3.2,<7", python = ">=3.12,<3.13"},
     {version = ">=4,<7", python = ">=3.13"},
 ]
@@ -60,6 +59,7 @@ events = ["requests", "cryptography"]
 pre-commit = "*"
 ruff = "*"
 tox = "*"
+filelock = ">=4.2.12,<5"
 
 [build-system]
 requires = ["poetry-core>=1.0.0"]
@@ -72,7 +72,7 @@ target-version = "py314"
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = [

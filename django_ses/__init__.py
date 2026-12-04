@@ -396,6 +396,8 @@ class SESBackend(BaseEmailBackend):
             params["FromEmailAddressIdentityArn"] = self.ses_from_arn or self.ses_source_arn
         if email_feedback is not None:
             params["FeedbackForwardingEmailAddress"] = email_feedback
+        if self.ses_return_path_arn:
+            params["FeedbackForwardingEmailAddressIdentityArn"] = self.ses_return_path_arn
 
         # Add global endpoint ID if configured
         if self._global_endpoint_id:

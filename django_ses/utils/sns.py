@@ -1,9 +1,10 @@
+"""Verification of the SNS messages SES sends, and confirmation of SNS subscriptions."""
+
 import base64
 import logging
 import re
 import warnings
 from builtins import bytes
-from email.utils import parseaddr
 from urllib.error import URLError
 from urllib.parse import urlparse
 from urllib.request import urlopen
@@ -310,7 +311,11 @@ def verify_bounce_message(msg):
         "utils.verify_bounce_message is deprecated. It is renamed to verify_event_message.",
         RemovedInDjangoSES20Warning,
     )
-    return verify_event_message(msg)
+    # Look verify_event_message up on django_ses.utils, not on this module, so patching
+    # django_ses.utils.verify_event_message (as code did before utils was split) still applies here.
+    from django_ses import utils
+
+    return utils.verify_event_message(msg)
 
 
 def confirm_sns_subscription(notification):
@@ -356,37 +361,3 @@ def confirm_sns_subscription(notification):
             },
             exc_info=True,
         )
-
-
-def get_permanent_bounced_emails_from_bounce_obj(bounce_obj: dict) -> list:
-    """Extracts permanent bounced email addresses only as a list of strings.
-
-    SES decides whether a bounce is permanent, in ``bounceType``. A ``Transient`` bounce, such as a full mailbox or
-    a message that is too large, often carries a ``5.x.x`` status, so the status alone does not make it permanent.
-    In a ``Permanent`` bounce, a recipient whose status is not ``5.x.x`` (such as ``4.0.0``, delayed) is left out.
-    https://docs.aws.amazon.com/ses/latest/dg/notification-contents.html#bounce-types
-    """
-    if bounce_obj.get("bounceType") != "Permanent":
-        return []
-    bounced_recipients = bounce_obj.get("bouncedRecipients", list())
-    return [br.get("emailAddress") for br in bounced_recipients if br.get("status", "5").startswith("5")]
-
-
-def get_emails_from_complaint_obj(complaint_obj: dict) -> list:
-    """Extracts complaint email addresses from complaint_obj
-    https://docs.aws.amazon.com/ses/latest/DeveloperGuide/notification-contents.html#complaint-object
-    """
-    return [cr.get("emailAddress") for cr in complaint_obj.get("complainedRecipients", list())]
-
-
-def filter_blacklisted_recipients(addresses):
-    from django_ses import models
-
-    """Remove blacklisted emails from addresses"""
-    if isinstance(addresses, str):
-        addresses = [addresses]
-
-    emails = [parseaddr(recipient)[1].lower() for recipient in addresses]
-    qs = models.BlacklistedEmail.objects.filter(email__in=emails)
-    excluded_emails = set(qs.values_list("email", flat=True))
-    return [email for email in emails if email not in excluded_emails]

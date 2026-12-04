@@ -1,0 +1,60 @@
+name: Live SES Integration
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly on Monday at 06:00 UTC.
+    - cron: "0 6 * * 1"
+
+concurrency:
+  group: live-ses-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live-ses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      AWS_SESSION_TOKEN: ${{ secrets.AWS_SESSION_TOKEN }}
+      SES_LIVE_FROM_EMAIL: ${{ secrets.SES_LIVE_FROM_EMAIL }}
+      SES_LIVE_REGION: ${{ secrets.SES_LIVE_REGION }}
+      SES_LIVE_IDENTITY_ARN: ${{ secrets.SES_LIVE_IDENTITY_ARN }}
+      TESTMAIL_API_KEY: ${{ secrets.TESTMAIL_API_KEY }}
+      TESTMAIL_NAMESPACE: ${{ secrets.TESTMAIL_NAMESPACE }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Verify live-test secrets are configured
+        run: |
+          python - <<'PY'
+          import os
+          required = [
+              "AWS_ACCESS_KEY_ID",
+              "AWS_SECRET_ACCESS_KEY",
+              "SES_LIVE_FROM_EMAIL",
+              "SES_LIVE_REGION",
+              "TESTMAIL_API_KEY",
+              "TESTMAIL_NAMESPACE",
+          ]
+          missing = [name for name in required if not os.environ.get(name)]
+          if missing:
+              raise SystemExit(f"Missing required GitHub Actions secrets: {', '.join(missing)}")
+          PY
+
+      - name: Install tox
+        run: pip install tox
+
+      - name: Run tests (including live SES delivery)
+        env:
+          TOXENV: django61
+        run: tox

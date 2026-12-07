@@ -221,6 +221,24 @@ class SESBackendTest(TestCase):
         self.assertIn("foo3@bar.com", destinations)
         self.assertIn("foo4@bar.com", destinations)
 
+    @override_settings(AWS_SES_USE_BLACKLIST=True, AWS_SES_CONFIGURATION_SET=None)
+    def test_send_mail_keeps_display_name_when_not_blacklisted(self):
+        recipient = "Ann Example <Ann@Example.com>"
+        blocked = "Blocked Person <Blocked@Example.com>"
+        models.BlacklistedEmail.objects.create(email="blocked@example.com")
+
+        send_mail("subject", "body\n", "from@example.com", [recipient])
+        message = self.outbox.pop()
+        mail = email.message_from_string(smart_str(message["RawMessage"]["Data"]))
+        self.assertEqual(mail["to"], recipient)
+        self.assertEqual(message["Destinations"], [recipient])
+
+        send_mail("subject", "body\n", "from@example.com", [recipient, blocked])
+        message = self.outbox.pop()
+        mail = email.message_from_string(smart_str(message["RawMessage"]["Data"]))
+        self.assertEqual(mail["to"], recipient)
+        self.assertEqual(message["Destinations"], [recipient])
+
     @override_settings(AWS_SES_CONFIGURATION_SET=None)
     def test_send_mail_unicode_body(self):
         unicode_from_addr = "Unicode Name óóóóóó <from@example.com>"

@@ -1,6 +1,7 @@
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
 
-from django_ses.utils import get_bounce_reason
+from django_ses.models import BlacklistedEmail
+from django_ses.utils import filter_blacklisted_recipients, get_bounce_reason
 
 
 class BounceReasonTestCase(SimpleTestCase):
@@ -60,4 +61,36 @@ class BounceReasonTestCase(SimpleTestCase):
         self.assertEqual(
             self._diagnostic_code_line("smtp; 550 5.1.1 user unknown"),
             "Diagnostic code: smtp; 550 5.1.1 user unknown",
+        )
+
+
+class FilterBlacklistedRecipientsTestCase(TestCase):
+    def test_empty_blacklist_keeps_display_name_and_case(self):
+        recipient = "Ann Example <Ann@Example.com>"
+        self.assertEqual(BlacklistedEmail.objects.count(), 0)
+        self.assertEqual(filter_blacklisted_recipients([recipient]), [recipient])
+        self.assertEqual(filter_blacklisted_recipients(recipient), [recipient])
+
+    def test_empty_blacklist_keeps_bare_address_case(self):
+        recipient = "Ann@Example.com"
+        self.assertEqual(filter_blacklisted_recipients([recipient]), [recipient])
+
+    def test_empty_blacklist_keeps_quoted_display_name(self):
+        recipient = '"Ann, Example" <Ann@Example.com>'
+        self.assertEqual(filter_blacklisted_recipients([recipient]), [recipient])
+
+    def test_blacklisted_address_is_removed_without_rewriting_the_others(self):
+        BlacklistedEmail.objects.create(email="ann@example.com")
+        kept = "Other Person <Other@Example.com>"
+        bare = "Plain@Example.com"
+        self.assertEqual(
+            filter_blacklisted_recipients(
+                [
+                    "Ann Example <Ann@Example.com>",
+                    kept,
+                    "ANN@example.com",
+                    bare,
+                ]
+            ),
+            [kept, bare],
         )

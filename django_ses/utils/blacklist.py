@@ -6,16 +6,21 @@ from django.db import NotSupportedError
 
 
 def filter_blacklisted_recipients(addresses):
+    """Remove blacklisted emails from addresses.
+
+    The address is compared case-insensitively. A recipient that is not
+    blacklisted is returned unchanged, including its display name and case.
+    """
     from django_ses import models
 
-    """Remove blacklisted emails from addresses"""
     if isinstance(addresses, str):
         addresses = [addresses]
 
-    emails = [parseaddr(recipient)[1].lower() for recipient in addresses]
+    parsed = [(recipient, parseaddr(recipient)[1].lower()) for recipient in addresses]
+    emails = [email for _, email in parsed]
     qs = models.BlacklistedEmail.objects.filter(email__in=emails)
     excluded_emails = set(qs.values_list("email", flat=True))
-    return [email for email in emails if email not in excluded_emails]
+    return [recipient for recipient, email in parsed if email not in excluded_emails]
 
 
 def blacklist_email(email, reason):

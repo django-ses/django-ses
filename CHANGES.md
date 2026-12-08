@@ -13,16 +13,33 @@ Features:
 - None
 
 Changes:
-- Drop support for Python 3.10; require Python 3.11 or newer.
+- None
 
 Deprecations:
 - None
 
 Fixes:
-- Refresh ``poetry.lock`` and pin ``filelock`` in the dev group so the remaining
-  Dependabot alerts on the locked ``filelock`` row can clear.
+- None
 
 ## Current
+
+**4.11.0**
+
+Drop support for Python 3.10; require Python 3.11 or newer.
+
+With `AWS_SES_USE_BLACKLIST` enabled, `filter_blacklisted_recipients` no longer
+rewrites recipients to a lowercased bare address. A recipient that is not
+blacklisted keeps its display name and original case (for example
+`Ann Example <Ann@Example.com>`). Blacklist matching stays case-insensitive.
+
+Refresh ``poetry.lock`` and pin ``filelock`` in the dev group so the remaining
+Dependabot alerts on the locked ``filelock`` row can clear.
+
+Pulls:
+  - https://github.com/django-ses/django-ses/pull/396
+  - https://github.com/django-ses/django-ses/pull/398
+
+## Past
 
 **4.10.0**
 
@@ -58,8 +75,6 @@ Pulls:
   - https://github.com/django-ses/django-ses/pull/390
   - https://github.com/django-ses/django-ses/pull/391
   - https://github.com/django-ses/django-ses/pull/392
-
-## Past
 
 **4.9.1**
 

@@ -1,0 +1,57 @@
+{#
+  Version selector. The published site keeps each version in its own folder,
+  next to a versions.json that lists them (see .github/scripts/publish_docs.py).
+  Builds without that file, such as local ones, keep the selector hidden.
+#}
+<div class="sidebar-versions" id="sidebar-versions" hidden>
+  <label for="sidebar-versions-select">Version</label>
+  <select id="sidebar-versions-select"></select>
+</div>
+<style>
+  .sidebar-versions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 var(--sidebar-item-spacing-horizontal) var(--sidebar-item-spacing-vertical);
+    font-size: var(--sidebar-item-font-size);
+  }
+  .sidebar-versions select {
+    flex: 1;
+    padding: 0.2rem 0.4rem;
+    color: var(--color-foreground-primary);
+    background: var(--color-background-primary);
+    border: 1px solid var(--color-background-border);
+    border-radius: 0.2rem;
+    font: inherit;
+  }
+</style>
+<script>
+  (function () {
+    // This version's folder, such as ".../django-ses/4.12.0/", and the site root above it.
+    const versionRoot = new URL("{{ content_root }}", window.location.href);
+    const siteRoot = new URL("../", versionRoot);
+    const current = versionRoot.pathname.split("/").filter(Boolean).pop();
+    const page = "{{ pagename }}{{ file_suffix }}";
+
+    fetch(new URL("versions.json", siteRoot))
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (!data) return;
+        const select = document.getElementById("sidebar-versions-select");
+        const choices = [["latest", `latest (${data.latest})`]].concat(data.versions.map((v) => [v, v]));
+        for (const [value, label] of choices) {
+          select.add(new Option(label, value, false, value === current));
+        }
+        select.addEventListener("change", () => {
+          const target = new URL(`${select.value}/${page}`, siteRoot);
+          // Open the same page in the other version, or its home page if it doesn't have it.
+          fetch(target, { method: "HEAD" })
+            .then((response) => (response.ok ? target : new URL(`${select.value}/`, siteRoot)))
+            .catch(() => target)
+            .then((url) => window.location.assign(url));
+        });
+        document.getElementById("sidebar-versions").hidden = false;
+      })
+      .catch(() => {});
+  })();
+</script>

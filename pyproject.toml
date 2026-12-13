@@ -30,7 +30,7 @@ license = "MIT"
 readme = "README.rst"
 repository = "https://github.com/django-ses/django-ses"
 homepage = "https://github.com/django-ses/django-ses"
-documentation = "https://github.com/django-ses/django-ses/blob/main/README.rst"
+documentation = "https://django-ses.github.io/django-ses/"
 include = ["example", "tests"]
 
 [tool.poetry.urls]

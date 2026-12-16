@@ -121,8 +121,14 @@ Full List of Settings
   you recreated from the message contents with the signature that Amazon SNS sent with the message.
   See https://docs.aws.amazon.com/sns/latest/dg/sns-verify-signature-of-message.html for further detail.
 
-``EVENT_CERT_DOMAINS``, ``BOUNCE_CERT_DOMAINS``
-  Optional. Default is 'amazonaws.com' and 'amazon.com'.
+``AWS_SNS_EVENT_CERT_TRUSTED_DOMAINS``, ``AWS_SNS_BOUNCE_CERT_TRUSTED_DOMAINS``
+  Optional. The list of domains django-ses trusts when it downloads the
+  certificate that signs an SNS message (see
+  ``AWS_SES_VERIFY_EVENT_SIGNATURES``). Subdomains are trusted too: with
+  ``amazonaws.com``, a certificate from ``sns.us-east-1.amazonaws.com`` is
+  accepted. ``AWS_SNS_EVENT_CERT_TRUSTED_DOMAINS`` is used if set; otherwise
+  ``AWS_SNS_BOUNCE_CERT_TRUSTED_DOMAINS``, its older name. Default is
+  ``['amazonaws.com', 'amazon.com']``.
 
 ``AWS_SNS_EVENT_TRUSTED_TOPIC_ARNS``
   Optional, but strongly recommended. Default is an empty list, which accepts

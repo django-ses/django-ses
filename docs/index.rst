@@ -37,22 +37,38 @@ See :doc:`installation` for the other options.
 
 
 .. toctree::
-   :caption: User guide
+   :caption: Getting started
    :maxdepth: 2
 
    overview
    installation
-   events
+
+.. toctree::
+   :caption: Sending
+   :maxdepth: 2
+
    configuration-sets
    tenants
    global-endpoint
    dkim
    identity-owners
+   proxy
+   error-emails
+
+.. toctree::
+   :caption: Events & receiving
+   :maxdepth: 2
+
+   events
+   blacklist
+   receiving
+
+.. toctree::
+   :caption: Admin & stats
+   :maxdepth: 2
+
    stats
    management-commands
-   error-emails
-   receiving
-   proxy
 
 .. toctree::
    :caption: Reference

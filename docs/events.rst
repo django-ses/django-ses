@@ -54,7 +54,7 @@ Using signal 'bounce_received' for manager bounce email. For example::
 The most common use case for permanent bounces (``bounceType`` ``Permanent``) is to add the
 email(s) that caused the bounce to a blacklist in order to avoid sending more
 emails and triggering more bounces. ``django-ses`` provides a built-in blacklist
-that does this. Check ``AWS_SES_ADD_BOUNCE_TO_BLACKLIST`` and ``AWS_SES_USE_BLACKLIST``.
+that does this. See :doc:`blacklist`.
 
 Complaint
 ---------
@@ -71,7 +71,7 @@ Using signal 'complaint_received' for manager complaint email. For example::
 The most common use case for complaints is to add the email(s) that caused the
 complaint to a blacklist in order to avoid sending more emails and triggering
 more complaints. ``django-ses`` provides a built-in blacklist that does this.
-Check ``AWS_SES_ADD_COMPLAINT_TO_BLACKLIST`` and ``AWS_SES_USE_BLACKLIST``.
+See :doc:`blacklist`.
 
 Message sent
 ------------

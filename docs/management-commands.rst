@@ -37,18 +37,7 @@ command a short time after midnight (UTC) daily.
 
 
 Managing the blacklist
------------------------------
+----------------------
 
-To manage the blacklist (add, remote, list), run::
-
-    python manage.py blacklist
-
-Each blacklisted email has a ``reason`` field that says why it was added. For a
-bounce or a complaint, it holds the details SES sent. When adding an email by
-hand, pass the reason with ``--reason``::
-
-    python manage.py blacklist --add foo@example.com --reason "Asked to stop receiving emails"
-
-An email that is already blacklisted keeps its reason. If its reason is blank
-(such as an email blacklisted before the ``reason`` field existed), the next
-bounce, complaint or ``--add --reason`` stores one.
+The ``blacklist`` command adds, removes, lists and searches blacklisted
+addresses. See :doc:`blacklist`.

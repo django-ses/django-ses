@@ -148,21 +148,21 @@ Full List of Settings
   adds no address, even with a ``5xx`` status. Note that emails will be stored
   in lowercase. The bounce details SES sent (bounce type and sub-type, status,
   action, diagnostic code, reporting MTA, timestamp and feedback ID) are stored
-  in the ``reason`` field of ``BlacklistedEmail``.
+  in the ``reason`` field of ``BlacklistedEmail``. See :doc:`blacklist`.
 
 ``AWS_SES_ADD_COMPLAINT_TO_BLACKLIST``
   If set to ``True`` (default ``False``) email addresses that triggered a complaint
   will be added to the blacklist. Note that emails will be stored in lowercase.
   The complaint details SES sent (feedback type, sub-type, user agent,
   timestamp and feedback ID) are stored in the ``reason`` field of
-  ``BlacklistedEmail``.
+  ``BlacklistedEmail``. See :doc:`blacklist`.
 
 ``AWS_SES_USE_BLACKLIST``
   If set to ``True`` (default ``False``), calls to the ``send_mail()`` method will
   cause the recipients to be filtered using the blacklist. Any recipient that
   exists in the blacklist will be removed from the email.
   You must add ``django-ses`` to ``INSTALLED_APPS`` and run migrations to get
-  the database models required for this feature.
+  the database models required for this feature. See :doc:`blacklist`.
 
 ``AWS_SES_INBOUND_ACCESS_KEY_ID``
   If you're inheriting from the ``S3Handler``, you should set this so that

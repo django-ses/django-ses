@@ -57,12 +57,7 @@ If you want to debug the tests, just add this file as a python script to your ID
 
 Building the documentation
 --------------------------
-The documentation is built with Sphinx_ and published to GitHub Pages when a
-release tag is pushed. Each release gets its own folder (such as ``/4.12.0/``),
-``/latest/`` holds the highest version, and the sidebar lets readers switch
-between versions. The published site lives in the ``gh-pages`` branch, which
-the *Documentation* workflow updates; don't edit it by hand. To build the
-documentation locally::
+The documentation is built with Sphinx_. To build it locally::
 
     pip install -r docs/requirements.txt
     sphinx-build -W -b html docs docs/_build/html
@@ -70,6 +65,24 @@ documentation locally::
 Then open ``docs/_build/html/index.html`` in your browser.
 
 .. _Sphinx: https://www.sphinx-doc.org/
+
+Publishing the documentation
+----------------------------
+The *Documentation* workflow publishes the documentation to GitHub Pages
+when a release tag such as ``v4.12.0`` is pushed. Each release gets its own
+folder (such as ``/4.12.0/``), ``/latest/`` holds the highest version, and the
+sidebar lets readers switch between versions. The published site lives in the
+``gh-pages`` branch, which the workflow updates; don't edit it by hand.
+
+GitHub Pages needs to be set up once, after the first release tag has run the
+workflow and created the ``gh-pages`` branch: in the repository's
+*Settings → Pages*, set *Source* to *Deploy from a branch* and pick the
+``gh-pages`` branch and the ``/ (root)`` folder. Until then,
+https://django-ses.github.io/django-ses/ returns 404.
+
+To publish a version again, run the *Documentation* workflow by hand from
+the *Actions* tab: pick the version's tag and enter the version, such as
+``4.12.0``.
 
 Creating a Release
 ------------------

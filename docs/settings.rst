@@ -2,11 +2,15 @@ Full List of Settings
 =====================
 
 ``AWS_ACCESS_KEY_ID``, ``AWS_SECRET_ACCESS_KEY``
-  *Required.* Your API keys for Amazon SES.
+  Optional. Your API keys for Amazon SES. Leave them unset to let boto3 find
+  credentials on its own, such as from environment variables or an IAM role
+  (https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html).
 
 ``AWS_SES_ACCESS_KEY_ID``, ``AWS_SES_SECRET_ACCESS_KEY``
-  *Required.* Alternative API keys for Amazon SES. This is useful in situations
-  where you would like to use separate access keys for different AWS services.
+  Optional. Alternative API keys for Amazon SES, used instead of
+  ``AWS_ACCESS_KEY_ID`` and ``AWS_SECRET_ACCESS_KEY``. This is useful in
+  situations where you would like to use separate access keys for different
+  AWS services.
 
 ``AWS_SESSION_PROFILE``
   Optional. The name of a profile in your AWS config files
@@ -14,9 +18,10 @@ Full List of Settings
   When set, the email backend takes its credentials from that profile and
   ignores the access key and session token settings. Default is ``None``.
 
-``AWS_SES_SESSION_TOKEN``, ``AWS_SES_SECRET_ACCESS_KEY``
-  Optional. Use `AWS_SES_SESSION_TOKEN` to provide session token
-  when temporary credentials are used. Details:
+``AWS_SES_SESSION_TOKEN``, ``AWS_SESSION_TOKEN``
+  Optional. The session token to use when the keys are temporary credentials.
+  ``AWS_SES_SESSION_TOKEN`` is used if set; otherwise ``AWS_SESSION_TOKEN``.
+  Details:
   https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html
   https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html
 

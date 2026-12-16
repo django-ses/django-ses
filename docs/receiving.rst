@@ -1,6 +1,30 @@
 Receiving emails
 ================
 
+Before you start
+----------------
+
+SES delivers received emails through SNS, to the same webhook as the other
+events. Install the ``events`` extra and add the ``SESEventWebhookView`` route
+to your ``urls.py`` as described in :doc:`events`::
+
+    pip install django-ses[events]
+
+    # urls.py
+    from django.urls import re_path
+    from django_ses.views import SESEventWebhookView
+
+    urlpatterns = [
+        ...
+        re_path(r'^ses/event-webhook/$', SESEventWebhookView.as_view(), name='handle-event-webhook'),
+    ]
+
+If you set ``AWS_SNS_EVENT_TRUSTED_TOPIC_ARNS``, add the ARN of the SNS
+topic you create below for receiving, or the webhook rejects the emails.
+
+Setting up SES
+--------------
+
 In order to setup your AWS SES account to receive emails you should follow the
 official `SES Email receiving setup`_ instructions. Here is a quick sum up:
 
@@ -9,7 +33,8 @@ official `SES Email receiving setup`_ instructions. Here is a quick sum up:
 3. Create a new rule in the newly created rule set.
 4. Create a new recipient condition for that rule. In the ``actions`` step pick
    either ``Publish to Amazon SNS topic`` or ``Deliver to S3 bucket``. Also create
-   a new SNS topic. That should point to ``https://your-django-ses-app/ses/event-webhook/``.
+   a new SNS topic. That should point to the webhook URL from above (e.g.,
+   ``https://your-django-ses-app/ses/event-webhook/``).
    Don't enable raw message delivery.
 
 The difference between ``SNS`` and ``S3`` in the 4th step is that ``SNS`` will

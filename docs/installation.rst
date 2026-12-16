@@ -76,6 +76,24 @@ To turn off automatic throttling, set this to None.
 
 Check out the ``example`` directory for more information.
 
+Knowing when an email was sent
+------------------------------
+
+django-ses sends the ``message_sent`` signal for each message that SES
+accepts. Use it to know when an email was sent. Keep in mind that the
+``extra_headers`` field of the message will contain the ``message_id`` that AWS
+SES assigned to the email, which means you could use this event to store emails
+and cross-reference them later if/when you receive a bounce/complaint. For
+example::
+
+    from django_ses.signals import message_sent
+    from django.dispatch import receiver
+
+
+    @receiver(message_sent)
+    def sent_handler(sender, message,  *args, **kwargs):
+        ...
+
 .. _Django: http://djangoproject.com
 
 Requirements

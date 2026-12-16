@@ -27,11 +27,11 @@ On AWS
 1. Add an SNS topic.
 
 2. In SES setup an SNS destination in "Configuration Sets". Use this
-configuration set by setting ``AWS_SES_CONFIGURATION_SET``. Set the topic
-to what you created in 1.
+   configuration set by setting ``AWS_SES_CONFIGURATION_SET``. Set the topic
+   to what you created in 1.
 
 3. Add an https subscriber to the topic. (e.g., https://www.yourdomain.com/ses/event-webhook/)
-Do not check "Enable raw message delivery".
+   Do not check "Enable raw message delivery".
 
 
 Bounces
@@ -73,25 +73,12 @@ complaint to a blacklist in order to avoid sending more emails and triggering
 more complaints. ``django-ses`` provides a built-in blacklist that does this.
 See :doc:`blacklist`.
 
-Message sent
-------------
-
-Use this event to know when an email was sent. Keep in mind that the
-``extra_headers`` field of the message will contain the ``message_id`` that AWS
-SES assigned to the email, which means you could use this event to store emails
-and cross-reference them later if/when you receive a bounce/complaint. For
-example::
-
-    from django_ses.signals import message_sent
-    from django.dispatch import receiver
-
-
-    @receiver(message_sent)
-    def sent_handler(sender, message,  *args, **kwargs):
-        ...
-
 Send
 ----
+This is the SES Send event, delivered through SNS. To know when django-ses
+hands a message to SES, without SNS, use the ``message_sent`` signal (see
+:doc:`installation`).
+
 Using signal 'send_received' for manager send email. For example::
 
     from django_ses.signals import send_received

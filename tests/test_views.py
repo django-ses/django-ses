@@ -371,6 +371,27 @@ class HandleEventTestCase(TestCase):
 
                 mock_handle.assert_called_once()
 
+    def test_handle_received_event_without_handler(self):
+        """
+        Without AWS_SES_INBOUND_HANDLER, a received email is ignored with a warning.
+        """
+        _, _, _, notification = get_mock_received_sns()
+
+        with mock.patch("importlib.import_module") as mock_import_module:
+            with mock.patch.object(ses_utils, "verify_event_message") as verify:
+                verify.return_value = True
+                with self.assertLogs("django_ses.views", level="WARNING") as logs:
+                    response = self.client.post(
+                        reverse("event_webhook"), json.dumps(notification), content_type="application/json"
+                    )
+
+        self.assertEqual(response.status_code, 200)
+        mock_import_module.assert_not_called()
+        self.assertEqual(
+            logs.output,
+            ["WARNING:django_ses.views:Received an inbound email, but AWS_SES_INBOUND_HANDLER isn't set. Ignoring it."],
+        )
+
     def test_bad_json(self):
         """
         Test request with invalid JSON.

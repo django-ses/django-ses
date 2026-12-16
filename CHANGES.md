@@ -21,7 +21,11 @@ Deprecations:
 - None
 
 Fixes:
-- None
+- `AWS_SES_INBOUND_HANDLER` defaulted to `django_ses.inbound.raw_handler`,
+  which no longer exists, so received emails were dropped with a misleading
+  "Class raw_handler not found" error when the setting wasn't set. It now
+  defaults to `None`, and received emails are ignored with a warning that
+  says the setting isn't set.
 
 ## Current
 

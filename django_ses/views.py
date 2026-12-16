@@ -585,6 +585,10 @@ class SESEventWebhookView(View):
             logger.debug("Received AWS SES setup notification, skipping...")
             return
 
+        if not settings.AWS_SES_INBOUND_HANDLER:
+            logger.warning("Received an inbound email, but AWS_SES_INBOUND_HANDLER isn't set. Ignoring it.")
+            return
+
         try:
             module, cls = settings.AWS_SES_INBOUND_HANDLER.rsplit(".", 1)
             module = importlib.import_module(module)

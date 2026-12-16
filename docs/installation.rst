@@ -16,19 +16,10 @@ Add the following to your settings.py::
     # These are optional if you are using AWS IAM Roles https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles.html
     AWS_ACCESS_KEY_ID = 'YOUR-ACCESS-KEY-ID'
     AWS_SECRET_ACCESS_KEY = 'YOUR-SECRET-ACCESS-KEY'
-    # https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-files.html
-    AWS_SESSION_PROFILE = 'YOUR-PROFILE-NAME'
     # Additionally, if you are not using the default AWS region of us-east-1,
     # you need to specify a region, like so:
     AWS_SES_REGION_NAME = 'us-west-2'
     AWS_SES_REGION_ENDPOINT = 'email.us-west-2.amazonaws.com'
-
-    # If you want to use the SESv2 client
-    USE_SES_V2 = True
-
-    # If you want to use SES Global Endpoint (Multi-Region Endpoint) for high availability
-    AWS_SES_GLOBAL_ENDPOINT_ID = 'abcdef12.g3h'  # Your global endpoint ID
-    USE_SES_V2 = True  # Required for global endpoints
 
 Alternatively, instead of `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, you
 can include the following two settings values. This is useful in situations
@@ -37,6 +28,12 @@ you would to upload files via S3::
 
     AWS_SES_ACCESS_KEY_ID = 'YOUR-ACCESS-KEY-ID'
     AWS_SES_SECRET_ACCESS_KEY = 'YOUR-SECRET-ACCESS-KEY'
+
+To take the credentials from a profile in your AWS config files instead, set
+``AWS_SESSION_PROFILE`` to its name (see :doc:`settings`).
+
+To use the SES v2 API, set ``USE_SES_V2 = True``. Some features need it, such
+as :doc:`tenants` and :doc:`global-endpoint`.
 
 Now, when you use ``django.core.mail.send_mail``, Simple Email Service will
 send the messages by default.

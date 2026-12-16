@@ -3,12 +3,13 @@ name: Documentation
 # Pull requests and pushes to main only build the docs, to catch broken markup.
 # Release tags also publish them: each version goes to its own folder in the
 # gh-pages branch (see .github/scripts/publish_docs.py), which GitHub Pages serves.
+# Only final versions (v4.12.0) are published, not pre-releases (v5.0.0rc1).
 # Running the workflow by hand publishes the chosen branch or tag as the given version.
 on:
   push:
     branches: [main]
     tags:
-      - v*.*.*
+      - v[0-9]+.[0-9]+.[0-9]+
   pull_request:
     branches: [main]
   workflow_dispatch:

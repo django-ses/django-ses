@@ -8,6 +8,12 @@ Full List of Settings
   *Required.* Alternative API keys for Amazon SES. This is useful in situations
   where you would like to use separate access keys for different AWS services.
 
+``AWS_SESSION_PROFILE``
+  Optional. The name of a profile in your AWS config files
+  (https://docs.aws.amazon.com/cli/v1/userguide/cli-configure-files.html).
+  When set, the email backend takes its credentials from that profile and
+  ignores the access key and session token settings. Default is ``None``.
+
 ``AWS_SES_SESSION_TOKEN``, ``AWS_SES_SECRET_ACCESS_KEY``
   Optional. Use `AWS_SES_SESSION_TOKEN` to provide session token
   when temporary credentials are used. Details:
@@ -20,6 +26,26 @@ Full List of Settings
   implies this region. Details:
   http://readthedocs.org/docs/boto/en/latest/ref/ses.html#boto.ses.regions
   http://docs.aws.amazon.com/general/latest/gr/rande.html
+
+``AWS_DEFAULT_REGION``
+  Optional. The region to use when ``AWS_SES_REGION_NAME`` isn't set. Default
+  is ``'us-east-1'``.
+
+``AWS_SES_REGION_ENDPOINT_URL``
+  Optional. The full URL of the SES endpoint, including the scheme, such as
+  ``'https://email.us-west-2.amazonaws.com'``. When set,
+  ``AWS_SES_REGION_ENDPOINT`` is ignored. Default is ``'https://'`` followed by
+  ``AWS_SES_REGION_ENDPOINT``.
+
+``AWS_SES_AUTO_THROTTLE``
+  Optional. The safety factor applied to your SES sending rate limit (see
+  :doc:`installation`). Set it to ``None`` to turn off automatic throttling.
+  Default is ``0.5``.
+
+``AWS_SES_CONFIG``
+  Optional. A ``botocore.config.Config`` object to pass to the boto3 SES
+  client, for example to set retries or timeouts. Default is ``None``. See
+  https://botocore.amazonaws.com/v1/documentation/api/latest/reference/config.html
 
 ``USE_SES_V2``
   Optional. If you want to use client v2, you'll need to add `USE_SES_V2=True`.
@@ -64,6 +90,14 @@ Full List of Settings
   then email messages will be signed with the specified key.   You will also
   need to publish your public key on DNS; the selector is set to ``ses`` by
   default.  See http://dkim.org/ for further detail.
+
+``DKIM_SELECTOR``
+  Optional. The DKIM selector, the ``ses`` in ``ses._domainkey.example.com``.
+  Default is ``'ses'``.
+
+``DKIM_HEADERS``
+  Optional. The headers to sign with DKIM (see :doc:`dkim`). Default is
+  ``['From', 'To', 'Cc', 'Subject']``.
 
 ``AWS_SES_SOURCE_ARN``
   Instruct Amazon SES to use a domain from another account.
@@ -127,8 +161,14 @@ Full List of Settings
 ``AWS_SES_INBOUND_SECRET_ACCESS_KEY``
   Check ``AWS_SES_INBOUND_ACCESS_KEY_ID``.
 
+``AWS_SES_INBOUND_SESSION_TOKEN``
+  Optional. The session token to use with ``AWS_SES_INBOUND_ACCESS_KEY_ID``
+  and ``AWS_SES_INBOUND_SECRET_ACCESS_KEY`` when they are temporary
+  credentials.
+
 ``AWS_SES_INBOUND_HANDLER``
-  If you want to receive emails with Django-SES, set this to the path where your
-  handler is (e.g., ``my_app.service.MyReceiver``).
+  Required to receive emails. Set this to the path where your handler is
+  (e.g., ``my_app.service.MyReceiver``); see :doc:`receiving`. Without it,
+  received emails are ignored.
 
 .. _pydkim: http://hewgill.com/pydkim/

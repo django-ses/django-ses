@@ -1,5 +1,9 @@
 Contributing
 ============
+This project is maintained, but not actively used by the maintainer. Interested
+in helping maintain this project? Reach out via GitHub Issues if you're actively
+using `django-ses` and would be interested in contributing to it.
+
 If you'd like to fix a bug, add a feature, etc
 
 #. Start by opening an issue.

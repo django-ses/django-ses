@@ -1,5 +1,5 @@
-Getting going
-=============
+Installation
+============
 Assuming you've got Django_ installed, you'll just need to install django-ses::
 
     pip install django-ses

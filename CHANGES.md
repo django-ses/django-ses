@@ -26,6 +26,9 @@ Fixes:
   "Class raw_handler not found" error when the setting wasn't set. It now
   defaults to `None`, and received emails are ignored with a warning that
   says the setting isn't set.
+- The warning about trusting a bare `amazonaws.com` certificate domain told
+  you to configure `EVENT_CERT_DOMAINS`, which isn't a setting. It now names
+  `AWS_SNS_EVENT_CERT_TRUSTED_DOMAINS`.
 
 ## Current
 

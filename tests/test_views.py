@@ -7,6 +7,7 @@ from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from django_ses import utils as ses_utils
+from django_ses import views as ses_views
 from django_ses.inbound import BaseHandler
 from django_ses.signals import (
     bounce_received,
@@ -373,19 +374,22 @@ class HandleEventTestCase(TestCase):
 
     def test_handle_received_event_without_handler(self):
         """
-        Without AWS_SES_INBOUND_HANDLER, a received email is ignored with a warning.
+        Without AWS_SES_INBOUND_HANDLER, received emails are ignored with a warning, logged once per process.
         """
         _, _, _, notification = get_mock_received_sns()
+        ses_views._warn_inbound_handler_not_set.cache_clear()
+        self.addCleanup(ses_views._warn_inbound_handler_not_set.cache_clear)
 
         with mock.patch("importlib.import_module") as mock_import_module:
             with mock.patch.object(ses_utils, "verify_event_message") as verify:
                 verify.return_value = True
                 with self.assertLogs("django_ses.views", level="WARNING") as logs:
-                    response = self.client.post(
-                        reverse("event_webhook"), json.dumps(notification), content_type="application/json"
-                    )
+                    for _ in range(2):
+                        response = self.client.post(
+                            reverse("event_webhook"), json.dumps(notification), content_type="application/json"
+                        )
+                        self.assertEqual(response.status_code, 200)
 
-        self.assertEqual(response.status_code, 200)
         mock_import_module.assert_not_called()
         self.assertEqual(
             logs.output,

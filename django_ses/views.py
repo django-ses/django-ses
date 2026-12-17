@@ -1,4 +1,5 @@
 import copy
+import functools
 import importlib
 import json
 import logging
@@ -35,6 +36,12 @@ def superuser_only(view_func):
         return view_func(request, *args, **kwargs)
 
     return _inner
+
+
+@functools.cache
+def _warn_inbound_handler_not_set():
+    # Log once per process, not once per received email.
+    logger.warning("Received an inbound email, but AWS_SES_INBOUND_HANDLER isn't set. Ignoring it.")
 
 
 def stats_to_list(stats_dict, localize=True):
@@ -586,7 +593,7 @@ class SESEventWebhookView(View):
             return
 
         if not settings.AWS_SES_INBOUND_HANDLER:
-            logger.warning("Received an inbound email, but AWS_SES_INBOUND_HANDLER isn't set. Ignoring it.")
+            _warn_inbound_handler_not_set()
             return
 
         try:

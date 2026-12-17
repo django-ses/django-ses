@@ -1,0 +1,102 @@
+name: Documentation
+
+# Pull requests and pushes to main only build the docs, to catch broken markup.
+# Release tags also publish them: each version goes to its own folder in the
+# gh-pages branch (see .github/scripts/publish_docs.py), which GitHub Pages serves.
+# Only final versions (v4.12.0) are published, not pre-releases (v5.0.0rc1).
+# Running the workflow by hand publishes the chosen branch or tag as the given version.
+on:
+  push:
+    branches: [main]
+    tags:
+      - v[0-9]+.[0-9]+.[0-9]+
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish the docs as, such as 4.12.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install documentation requirements
+        run: pip install -r docs/requirements.txt
+
+      # -W turns warnings (broken references, malformed markup) into errors.
+      - name: Build documentation
+        run: sphinx-build -W --keep-going -b html docs docs/_build/html
+
+      - name: Upload the built documentation
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-html
+          path: docs/_build/html
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Publish one version at a time, and never cancel a publish that is already running.
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Download the built documentation
+        uses: actions/download-artifact@v8
+        with:
+          name: docs-html
+          path: ${{ runner.temp }}/html
+
+      - name: Check out the gh-pages branch
+        run: |
+          cp .github/scripts/publish_docs.py "$RUNNER_TEMP/"
+          if git fetch --depth=1 origin gh-pages; then
+            git checkout -B gh-pages FETCH_HEAD
+          else
+            git checkout --orphan gh-pages
+            git rm -r -q -f .
+          fi
+
+      - name: Add this version to the site
+        run: python "$RUNNER_TEMP/publish_docs.py" --site . --html "$RUNNER_TEMP/html" --version "$VERSION"
+
+      - name: Push the gh-pages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+          else
+            git commit -q -m "Publish the documentation for $VERSION"
+            git push origin gh-pages
+          fi

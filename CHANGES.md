@@ -13,7 +13,9 @@ Features:
 - None
 
 Changes:
-- None
+- The documentation moved from the README to https://django-ses.github.io/django-ses/,
+  built with Sphinx from the `docs/` folder and published to GitHub Pages, with
+  the docs of each release from now on kept under their own version (#337).
 
 Deprecations:
 - None

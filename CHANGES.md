@@ -8,6 +8,7 @@ The following changes are not yet released, but are code complete:
 
 Pulls and Issues:
 - https://github.com/django-ses/django-ses/pull/401
+- https://github.com/django-ses/django-ses/pull/402
 
 Features:
 - None
@@ -29,6 +30,11 @@ Fixes:
 - The certificate-domain security warning told you to configure
   `EVENT_CERT_DOMAINS`, which isn't a setting. It now names
   `AWS_SNS_EVENT_CERT_TRUSTED_DOMAINS`.
+- The webhook returned a 500 when `AWS_SES_INBOUND_HANDLER` had no dot (such
+  as `"MyReceiver"`), or when importing the handler's module raised an
+  `ImportError` other than `ModuleNotFoundError`, so SNS kept retrying the
+  delivery. Received emails are now ignored, and an error that names the
+  setting's value is logged.
 
 ## Current
 

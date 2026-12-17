@@ -396,6 +396,49 @@ class HandleEventTestCase(TestCase):
             ["WARNING:django_ses.views:Received an inbound email, but AWS_SES_INBOUND_HANDLER isn't set. Ignoring it."],
         )
 
+    def test_handle_received_event_with_invalid_handler_path(self):
+        """
+        A received email is ignored with an error when AWS_SES_INBOUND_HANDLER can't be imported.
+        """
+        _, _, _, notification = get_mock_received_sns()
+
+        # No dot, so there's no module to import from; then a module that doesn't exist.
+        for handler in ["MyReceiver", "nonexistent_module.MyReceiver"]:
+            with self.subTest(handler=handler), override_settings(AWS_SES_INBOUND_HANDLER=handler):
+                with mock.patch.object(ses_utils, "verify_event_message") as verify:
+                    verify.return_value = True
+                    with self.assertLogs("django_ses.views", level="ERROR") as logs:
+                        response = self.client.post(
+                            reverse("event_webhook"), json.dumps(notification), content_type="application/json"
+                        )
+
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(
+                    [record.getMessage() for record in logs.records],
+                    [f"Could not import AWS_SES_INBOUND_HANDLER {handler!r}. Ignoring the received email."],
+                )
+
+    @override_settings(AWS_SES_INBOUND_HANDLER="my_app.MyReceiver")
+    def test_handle_received_event_with_handler_import_error(self):
+        """
+        A received email is ignored with an error when importing the handler's module raises ImportError.
+        """
+        _, _, _, notification = get_mock_received_sns()
+
+        with mock.patch("importlib.import_module", side_effect=ImportError("cannot import name 'x' from 'y'")):
+            with mock.patch.object(ses_utils, "verify_event_message") as verify:
+                verify.return_value = True
+                with self.assertLogs("django_ses.views", level="ERROR") as logs:
+                    response = self.client.post(
+                        reverse("event_webhook"), json.dumps(notification), content_type="application/json"
+                    )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            [record.getMessage() for record in logs.records],
+            ["Could not import AWS_SES_INBOUND_HANDLER 'my_app.MyReceiver'. Ignoring the received email."],
+        )
+
     def test_bad_json(self):
         """
         Test request with invalid JSON.

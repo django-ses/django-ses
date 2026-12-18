@@ -179,7 +179,8 @@ Full List of Settings
 
 ``AWS_SES_INBOUND_HANDLER``
   Required to receive emails. Set this to the path where your handler is
-  (e.g., ``my_app.service.MyReceiver``); see :doc:`receiving`. Without it,
-  received emails are ignored.
+  (e.g., ``my_app.service.MyReceiver``); see :doc:`receiving`. Default is
+  ``None``: received emails are then ignored, and a warning is logged once
+  per process.
 
 .. _pydkim: http://hewgill.com/pydkim/

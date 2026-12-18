@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="Contributing" href="contributing.html"><link rel="prev" title="Full List of Settings" href="settings.html">
 
     <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
-        <title>Change Log - django-ses 4.11.0</title>
+        <title>Change Log - django-ses 4.11.1</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">django-ses 4.11.0</div></a>
+      <a href="index.html"><div class="brand">django-ses 4.11.1</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">django-ses 4.11.0</span>
+  <span class="sidebar-brand-text">django-ses 4.11.1</span>
   
 </a>
 <div class="sidebar-versions" id="sidebar-versions" hidden>
@@ -333,9 +333,7 @@
 </ul>
 <p>Changes:</p>
 <ul class="simple">
-<li><p>The documentation moved from the README to https://django-ses.github.io/django-ses/,
-built with Sphinx from the <code class="docutils literal notranslate"><span class="pre">docs/</span></code> folder and published to GitHub Pages, with
-the docs of each release from now on kept under their own version (#337).</p></li>
+<li><p>None</p></li>
 </ul>
 <p>Deprecations:</p>
 <ul class="simple">
@@ -348,6 +346,32 @@ the docs of each release from now on kept under their own version (#337).</p></l
 </section>
 <section id="current">
 <h2>Current<a class="headerlink" href="#current" title="Link to this heading">¶</a></h2>
+<p><strong>4.11.1</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">AWS_SES_INBOUND_HANDLER</span></code> defaulted to <code class="docutils literal notranslate"><span class="pre">django_ses.inbound.raw_handler</span></code>, which
+doesn’t exist, so received emails were dropped with a misleading “Class
+raw_handler not found” error when the setting wasn’t set. It now defaults to
+<code class="docutils literal notranslate"><span class="pre">None</span></code>, and received emails are ignored with a warning, logged once per
+process, that says the setting isn’t set.</p>
+<p>The webhook returned a 500 when <code class="docutils literal notranslate"><span class="pre">AWS_SES_INBOUND_HANDLER</span></code> had no dot (such as
+<code class="docutils literal notranslate"><span class="pre">&quot;MyReceiver&quot;</span></code>), or when importing the handler’s module raised an <code class="docutils literal notranslate"><span class="pre">ImportError</span></code>
+other than <code class="docutils literal notranslate"><span class="pre">ModuleNotFoundError</span></code>, so SNS kept retrying the delivery. Received
+emails are now ignored, and an error that names the setting’s value is logged.</p>
+<p>The certificate-domain security warning told you to configure
+<code class="docutils literal notranslate"><span class="pre">EVENT_CERT_DOMAINS</span></code>, which isn’t a setting. It now names
+<code class="docutils literal notranslate"><span class="pre">AWS_SNS_EVENT_CERT_TRUSTED_DOMAINS</span></code>.</p>
+<p>The documentation moved from the README to
+https://django-ses.github.io/django-ses/, built with Sphinx from the <code class="docutils literal notranslate"><span class="pre">docs/</span></code>
+folder and published to GitHub Pages, with the docs of each release from now on
+kept under their own version (#337).</p>
+<p>Pulls:</p>
+<ul class="simple">
+<li><p>https://github.com/django-ses/django-ses/pull/400</p></li>
+<li><p>https://github.com/django-ses/django-ses/pull/401</p></li>
+<li><p>https://github.com/django-ses/django-ses/pull/402</p></li>
+</ul>
+</section>
+<section id="past">
+<h2>Past<a class="headerlink" href="#past" title="Link to this heading">¶</a></h2>
 <p><strong>4.11.0</strong></p>
 <p>Drop support for Python 3.10; require Python 3.11 or newer.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">AWS_SES_USE_BLACKLIST</span></code> enabled, <code class="docutils literal notranslate"><span class="pre">filter_blacklisted_recipients</span></code> no longer
@@ -361,9 +385,6 @@ Dependabot alerts on the locked <code class="docutils literal notranslate"><span
 <li><p>https://github.com/django-ses/django-ses/pull/396</p></li>
 <li><p>https://github.com/django-ses/django-ses/pull/398</p></li>
 </ul>
-</section>
-<section id="past">
-<h2>Past<a class="headerlink" href="#past" title="Link to this heading">¶</a></h2>
 <p><strong>4.10.0</strong></p>
 <p><code class="docutils literal notranslate"><span class="pre">BlacklistedEmail</span></code> has a new <code class="docutils literal notranslate"><span class="pre">reason</span></code> field that says why an address was
 blacklisted. A bounce stores the bounce details SES sent for that recipient
@@ -833,7 +854,7 @@ connection to endlessly hang an application.</p></li>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=e32a37b1"></script>
+</div><script src="_static/documentation_options.js?v=4752b3a8"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

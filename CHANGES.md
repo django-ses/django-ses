@@ -7,36 +7,50 @@ For a list of releases, see: https://github.com/django-ses/django-ses/releases/
 The following changes are not yet released, but are code complete:
 
 Pulls and Issues:
-- https://github.com/django-ses/django-ses/pull/401
-- https://github.com/django-ses/django-ses/pull/402
+- None
 
 Features:
 - None
 
 Changes:
-- The documentation moved from the README to https://django-ses.github.io/django-ses/,
-  built with Sphinx from the `docs/` folder and published to GitHub Pages, with
-  the docs of each release from now on kept under their own version (#337).
+- None
 
 Deprecations:
 - None
 
 Fixes:
-- `AWS_SES_INBOUND_HANDLER` defaulted to `django_ses.inbound.raw_handler`,
-  which doesn't exist, so received emails were dropped with a misleading
-  "Class raw_handler not found" error when the setting wasn't set. It now
-  defaults to `None`, and received emails are ignored with a warning, logged
-  once per process, that says the setting isn't set.
-- The certificate-domain security warning told you to configure
-  `EVENT_CERT_DOMAINS`, which isn't a setting. It now names
-  `AWS_SNS_EVENT_CERT_TRUSTED_DOMAINS`.
-- The webhook returned a 500 when `AWS_SES_INBOUND_HANDLER` had no dot (such
-  as `"MyReceiver"`), or when importing the handler's module raised an
-  `ImportError` other than `ModuleNotFoundError`, so SNS kept retrying the
-  delivery. Received emails are now ignored, and an error that names the
-  setting's value is logged.
+- None
 
 ## Current
+
+**4.11.1**
+
+`AWS_SES_INBOUND_HANDLER` defaulted to `django_ses.inbound.raw_handler`, which
+doesn't exist, so received emails were dropped with a misleading "Class
+raw_handler not found" error when the setting wasn't set. It now defaults to
+`None`, and received emails are ignored with a warning, logged once per
+process, that says the setting isn't set.
+
+The webhook returned a 500 when `AWS_SES_INBOUND_HANDLER` had no dot (such as
+`"MyReceiver"`), or when importing the handler's module raised an `ImportError`
+other than `ModuleNotFoundError`, so SNS kept retrying the delivery. Received
+emails are now ignored, and an error that names the setting's value is logged.
+
+The certificate-domain security warning told you to configure
+`EVENT_CERT_DOMAINS`, which isn't a setting. It now names
+`AWS_SNS_EVENT_CERT_TRUSTED_DOMAINS`.
+
+The documentation moved from the README to
+https://django-ses.github.io/django-ses/, built with Sphinx from the `docs/`
+folder and published to GitHub Pages, with the docs of each release from now on
+kept under their own version (#337).
+
+Pulls:
+  - https://github.com/django-ses/django-ses/pull/400
+  - https://github.com/django-ses/django-ses/pull/401
+  - https://github.com/django-ses/django-ses/pull/402
+
+## Past
 
 **4.11.0**
 
@@ -53,8 +67,6 @@ Dependabot alerts on the locked ``filelock`` row can clear.
 Pulls:
   - https://github.com/django-ses/django-ses/pull/396
   - https://github.com/django-ses/django-ses/pull/398
-
-## Past
 
 **4.10.0**
 

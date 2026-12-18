@@ -604,8 +604,13 @@ class SESEventWebhookView(View):
             else:
                 logger.error(f"Class {cls} not found in module {module}")
                 return
-        except ModuleNotFoundError:
-            logger.error(f"Module {module} could not be imported")
+        except (ValueError, ImportError):
+            # ValueError: the setting has no dot, so there's no module to import from.
+            # ImportError: the module doesn't exist, or importing it raised one.
+            logger.exception(
+                "Could not import AWS_SES_INBOUND_HANDLER %r. Ignoring the received email.",
+                settings.AWS_SES_INBOUND_HANDLER,
+            )
             return
 
         try:

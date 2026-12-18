@@ -173,8 +173,8 @@ class SesSettings:
 
     # Inbound
     @property
-    def AWS_SES_INBOUND_HANDLER(self) -> str:
-        return getattr(django_settings, "AWS_SES_INBOUND_HANDLER", "django_ses.inbound.raw_handler")
+    def AWS_SES_INBOUND_HANDLER(self) -> Optional[str]:
+        return getattr(django_settings, "AWS_SES_INBOUND_HANDLER", None)
 
     # Required if the configured action is set to "Deliver to Amazon S3 bucket"
     # These credentials will be used to access the bucket where the email was stored

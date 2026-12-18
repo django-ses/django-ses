@@ -197,8 +197,8 @@ class EventMessageVerifier(object):
                     else:
                         logger.warning('Possible security risk for: "%s"', cert_url)
                         logger.warning(
-                            "It is strongly recommended to configure the full domain in EVENT_CERT_DOMAINS. "
-                            "See v3.5.0 release notes for more details."
+                            "It is strongly recommended to configure the full domain in "
+                            "AWS_SNS_EVENT_CERT_TRUSTED_DOMAINS. See v3.5.0 release notes for more details."
                         )
 
             if url_obj.netloc.split(".")[-len(parts) :] == parts:

@@ -7,7 +7,7 @@ For a list of releases, see: https://github.com/django-ses/django-ses/releases/
 The following changes are not yet released, but are code complete:
 
 Pulls and Issues:
-- None
+- https://github.com/django-ses/django-ses/pull/401
 
 Features:
 - None
@@ -21,7 +21,14 @@ Deprecations:
 - None
 
 Fixes:
-- None
+- `AWS_SES_INBOUND_HANDLER` defaulted to `django_ses.inbound.raw_handler`,
+  which doesn't exist, so received emails were dropped with a misleading
+  "Class raw_handler not found" error when the setting wasn't set. It now
+  defaults to `None`, and received emails are ignored with a warning, logged
+  once per process, that says the setting isn't set.
+- The certificate-domain security warning told you to configure
+  `EVENT_CERT_DOMAINS`, which isn't a setting. It now names
+  `AWS_SNS_EVENT_CERT_TRUSTED_DOMAINS`.
 
 ## Current
 

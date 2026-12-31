@@ -50,7 +50,7 @@ jobs:
 
     strategy:
       matrix:
-        python-version: ["3.14", "3.13", "3.12", "3.11"]
+        python-version: ["3.15", "3.14", "3.13", "3.12", "3.11"]
         # 61 first: default / newest tested combo where Python allows (Django 6 needs 3.12+).
         django-version: [61, 60, 52, 42, 32]
         exclude:
@@ -62,6 +62,14 @@ jobs:
             django-version: 60
           - python-version: "3.11"
             django-version: 61
+          - python-version: "3.15"
+            django-version: 32
+          - python-version: "3.15"
+            django-version: 42
+          - python-version: "3.15"
+            django-version: 52
+          - python-version: "3.15"
+            django-version: 60
 
     steps:
       - uses: actions/checkout@v4

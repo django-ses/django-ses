@@ -64,7 +64,7 @@ For details about each release, see the GitHub releases page: https://github.com
     :target: https://pypi.org/project/django-ses/
 .. |build| image:: https://github.com/django-ses/django-ses/actions/workflows/ci.yml/badge.svg
     :target: https://github.com/django-ses/django-ses/actions/workflows/ci.yml
-.. |python| image:: https://img.shields.io/badge/python-3.11|3.12|3.13|3.14-blue.svg
+.. |python| image:: https://img.shields.io/badge/python-3.11|3.12|3.13|3.14|3.15-blue.svg
     :target: https://pypi.org/project/django-ses/
 .. |django| image:: https://img.shields.io/badge/django-3.2%20%7C%204.2%20%7C%205.2%20%7C%206.0%20%7C%206.1-blue.svg
     :target: https://www.djangoproject.com/

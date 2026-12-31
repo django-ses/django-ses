@@ -507,16 +507,20 @@ class SESBackendTestInitialize(TestCase):
         """
         Ensure that SESBackend handles aws_auto_throttle correctly
         """
+        from django_ses import _MISSING
         for throttle_param, throttle_setting, expected_throttle_val in (
             # If provided, we should cast parameter to float
             (1.0, 2.0, 1.0),
             ("1.0", 2.0, 1.0),
-            # On 0 or None, we should fall back to the value in Django settings,
+            # If 0 or None, we should disable throttling
+            (0, 2.0, None),
+            (0.0, 2.0, None), 
+            (None, 2.0, None),
+            # If not provided, we should fall back to the value in Django settings,
             # casting that value to a float
-            (0, 2.0, 2.0),
-            (None, 2.0, 2.0),
-            (None, "1.0", 1.0),
-            (None, None, None),
+            (_MISSING, 2.0, 2.0),
+            (_MISSING, "1.0", 1.0),
+            (_MISSING, None, None),
         ):
             with override_settings(AWS_SES_AUTO_THROTTLE=throttle_setting):
                 backend = django_ses.SESBackend(aws_auto_throttle=throttle_param)
@@ -693,12 +697,13 @@ class MailersTest(TestCase):
         self.assertIsInstance(backend, django_ses.SESBackend)
         self.assertEqual(backend.alias, "default")
         self.assertFalse(backend.fail_silently)
+        self.assertAlmostEqual(backend._throttle, 0.5)
 
     @override_settings(
         MAILERS={
             "default": {
                 "BACKEND": "django_ses.SESBackend",
-                "OPTIONS": {"fail_silently": True, "aws_region_name": "eu-central-1"},
+                "OPTIONS": {"fail_silently": True, "aws_region_name": "eu-central-1", "aws_auto_throttle": 1.0},
             }
         }
     )
@@ -708,6 +713,21 @@ class MailersTest(TestCase):
         backend = mailers["default"]
         self.assertTrue(backend.fail_silently)
         self.assertEqual(backend._region_name, "eu-central-1")
+        self.assertAlmostEqual(backend._throttle, 1.0)
+
+    @override_settings(
+        MAILERS={
+            "default": {
+                "BACKEND": "django_ses.SESBackend",
+                "OPTIONS": {"aws_auto_throttle": None},
+            }
+        }
+    )
+    def test_aws_auto_throttle_can_be_disabled(self):
+        from django.core.mail import mailers
+
+        backend = mailers["default"]
+        self.assertIsNone(backend._throttle)
 
     def test_no_deprecation_warning_from_legacy_settings(self):
         from django.utils.deprecation import RemovedInDjango70Warning

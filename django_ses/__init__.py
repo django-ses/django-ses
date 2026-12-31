@@ -102,6 +102,8 @@ else:
         return message.message().as_bytes(linesep="\r\n")
 
 
+_MISSING = object()
+
 class SESBackend(BaseEmailBackend):
     """A Django Email backend that uses Amazon's Simple Email Service."""
 
@@ -114,7 +116,7 @@ class SESBackend(BaseEmailBackend):
         aws_session_token=None,
         aws_region_name=None,
         aws_region_endpoint=None,
-        aws_auto_throttle=None,
+        aws_auto_throttle=_MISSING,
         aws_config=None,
         dkim_domain=None,
         dkim_key=None,
@@ -141,7 +143,7 @@ class SESBackend(BaseEmailBackend):
         self._session_token = aws_session_token or settings.SESSION_TOKEN
         self._region_name = aws_region_name if aws_region_name else settings.AWS_SES_REGION_NAME
         self._endpoint_url = aws_region_endpoint if aws_region_endpoint else settings.AWS_SES_REGION_ENDPOINT_URL
-        self._throttle = cast_nonzero_to_float(aws_auto_throttle or settings.AWS_SES_AUTO_THROTTLE)
+        self._throttle = cast_nonzero_to_float(aws_auto_throttle if aws_auto_throttle is not _MISSING else settings.AWS_SES_AUTO_THROTTLE)
         self._config = aws_config or settings.AWS_SES_CONFIG
 
         self.dkim_domain = dkim_domain or settings.DKIM_DOMAIN
